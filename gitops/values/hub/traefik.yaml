@@ -29,10 +29,9 @@ metrics:
     serviceMonitor:
       enabled: true
 
-logs:
-  access:
-    enabled: true
-    format: json # structured, so Loki can parse fields like status and duration
+accessLog:
+  enabled: true
+  format: json # structured, so Loki can parse fields like status and duration
 
 resources:
   requests:
