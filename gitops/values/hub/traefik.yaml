@@ -19,10 +19,21 @@ providers:
     publishedService:
       enabled: true
 
+# Every plain-HTTP request gets a permanent redirect to HTTPS.
+ports:
+  web:
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+          
 service:
   type: LoadBalancer
   annotations:
     service.beta.kubernetes.io/aws-load-balancer-type: nlb
+  
 
 metrics:
   prometheus:
