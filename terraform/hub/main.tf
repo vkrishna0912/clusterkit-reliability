@@ -76,6 +76,10 @@ module "eks" {
       name            = "${local.name}-ng"
       use_name_prefix = false
 
+      ami_type       = "AL2023_x86_64_STANDARD" # AL2 AMIs stop at Kubernetes 1.32
+      instance_types = var.node_instance_types
+      capacity_type  = var.use_spot ? "SPOT" : "ON_DEMAND"
+
       instance_types = var.node_instance_types
       capacity_type  = var.use_spot ? "SPOT" : "ON_DEMAND"
 

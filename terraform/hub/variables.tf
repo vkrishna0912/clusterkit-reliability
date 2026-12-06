@@ -11,7 +11,7 @@ variable "name" {
 
 variable "kubernetes_version" {
   type    = string
-  default = "1.34" # matches ClusterKit's workload clusters
+  default = "1.36" # matches ClusterKit's workload clusters
 }
 
 variable "vpc_cidr" {

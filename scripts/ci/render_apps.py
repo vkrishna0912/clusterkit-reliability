@@ -9,7 +9,7 @@
 Catches broken templates, chart value-schema errors (Loki ships a strict
 schema) and version typos before Argo CD ever sees them.
 
-    python3 scripts/ci/render_apps.py [--out rendered] [--kube-version 1.34]
+    python3 scripts/ci/render_apps.py [--out rendered] [--kube-version 1.36]
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ def render_app(app: dict, out: Path, kube_version: str) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="rendered")
-    ap.add_argument("--kube-version", default="1.34")
+    ap.add_argument("--kube-version", default="1.36")
     a = ap.parse_args()
 
     out = Path(a.out)
