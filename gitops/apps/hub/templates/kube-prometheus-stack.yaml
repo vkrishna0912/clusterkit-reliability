@@ -1,0 +1,39 @@
+{{- $c := .Values.charts.kubePrometheusStack }}
+# Wave -3: first, because its CRDs (ServiceMonitor, PrometheusRule) are used
+# by everything that follows.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  {{- include "hub.metadata" (dict "name" "kube-prometheus-stack" "wave" -3) | nindent 2 }}
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  sources:
+    - repoURL: {{ $c.repo }}
+      chart: kube-prometheus-stack
+      targetRevision: {{ $c.version | quote }}
+      helm:
+        releaseName: kube-prometheus-stack
+        valueFiles:
+          - $values/gitops/values/hub/kube-prometheus-stack.yaml
+        valuesObject:
+          prometheus:
+            prometheusSpec:
+              externalLabels:
+                cluster: hub
+          grafana:
+            ingress:
+              hosts:
+                - {{ .Values.dns.grafanaHost }}
+              tls:
+                - secretName: grafana-tls
+                  hosts:
+                    - {{ .Values.dns.grafanaHost }}
+            grafana.ini:
+              server:
+                root_url: https://{{ .Values.dns.grafanaHost }}
+    {{- include "hub.valuesSource" . | nindent 4 }}
+  syncPolicy:
+    {{- include "hub.syncPolicy" . | nindent 4 }}

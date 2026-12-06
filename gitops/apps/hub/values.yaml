@@ -1,0 +1,51 @@
+# Environment-specific values are injected by Terraform (terraform/hub/argocd.tf)
+# through the root Application. The placeholders below only exist so that
+# `helm template` and CI can render this chart on their own.
+
+gitops:
+  repoURL: https://github.com/example/clusterkit-reliability.git
+  revision: main
+
+cluster:
+  name: clusterkit-hub
+  region: us-east-1
+  accountId: "000000000000"
+
+dns:
+  baseDomain: ops.example.com
+  route53ZoneId: Z0000000000000
+  argocdHost: argocd.ops.example.com
+  grafanaHost: grafana.ops.example.com
+
+letsencrypt:
+  email: you@example.com
+  staging: true
+
+buckets:
+  loki: clusterkit-hub-loki-000000000000
+  tempo: clusterkit-hub-tempo-000000000000
+
+# One place to pin every chart. Bump here, open a PR, let CI render it.
+charts:
+  kubePrometheusStack:
+    repo: https://prometheus-community.github.io/helm-charts
+    version: 94.5.0
+  certManager:
+    repo: https://charts.jetstack.io
+    version: v1.21.3
+  externalDns:
+    repo: https://kubernetes-sigs.github.io/external-dns/
+    version: 1.24.0
+  traefik:
+    repo: https://traefik.github.io/charts
+    version: 41.3.0
+  # Loki and Tempo OSS charts moved to grafana-community in 2026.
+  loki:
+    repo: https://grafana-community.github.io/helm-charts
+    version: 21.6.6
+  tempo:
+    repo: https://grafana-community.github.io/helm-charts
+    version: 3.2.1
+  alloy:
+    repo: https://grafana.github.io/helm-charts
+    version: 1.16.0

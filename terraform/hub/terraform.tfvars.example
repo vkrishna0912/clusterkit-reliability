@@ -1,0 +1,12 @@
+# cp terraform.tfvars.example terraform.tfvars   (terraform.tfvars is gitignored)
+
+base_domain       = "ops.example.com"       # a subdomain of ClusterKit's site_domain works well
+route53_zone_id   = "Z0123456789EXAMPLE"    # same zone as ClusterKit's route53_zone_id
+letsencrypt_email = "you@example.com"
+gitops_repo_url   = "https://github.com/vkrishna0912/clusterkit-reliability.git"
+
+# Lock the Kubernetes API to your own IP:
+# public_access_cidrs = ["203.0.113.10/32"]
+
+# Switch to production certificates once DNS and issuance work end to end:
+# letsencrypt_staging = false

@@ -1,0 +1,22 @@
+{{- $c := .Values.charts.alloy }}
+# Wave 1: last, once Loki and Tempo are up to receive data.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  {{- include "hub.metadata" (dict "name" "alloy" "wave" 1) | nindent 2 }}
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: alloy
+  sources:
+    - repoURL: {{ $c.repo }}
+      chart: alloy
+      targetRevision: {{ $c.version | quote }}
+      helm:
+        releaseName: alloy
+        valueFiles:
+          - $values/gitops/values/hub/alloy.yaml
+    {{- include "hub.valuesSource" . | nindent 4 }}
+  syncPolicy:
+    {{- include "hub.syncPolicy" . | nindent 4 }}

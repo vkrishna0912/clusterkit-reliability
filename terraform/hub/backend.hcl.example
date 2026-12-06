@@ -1,0 +1,9 @@
+# cp backend.hcl.example backend.hcl && terraform init -backend-config=backend.hcl
+# Reuses ClusterKit's state bucket and lock table (same AWS account).
+# Bucket name: `terraform output state_bucket` in clusterkit/terraform/platform.
+
+bucket         = "clusterkit-tfstate-XXXXXXXX"
+key            = "reliability/hub.tfstate"
+region         = "us-east-1"
+dynamodb_table = "clusterkit-tf-locks"
+encrypt        = true

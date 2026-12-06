@@ -1,0 +1,21 @@
+{{- $c := .Values.charts.traefik }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  {{- include "hub.metadata" (dict "name" "traefik" "wave" -2) | nindent 2 }}
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  sources:
+    - repoURL: {{ $c.repo }}
+      chart: traefik
+      targetRevision: {{ $c.version | quote }}
+      helm:
+        releaseName: traefik
+        valueFiles:
+          - $values/gitops/values/hub/traefik.yaml
+    {{- include "hub.valuesSource" . | nindent 4 }}
+  syncPolicy:
+    {{- include "hub.syncPolicy" . | nindent 4 }}

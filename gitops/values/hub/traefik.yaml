@@ -1,0 +1,41 @@
+# Same ingress controller as ClusterKit's workload clusters (ingress-nginx
+# was retired in March 2026).
+
+deployment:
+  replicas: 2
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+
+providers:
+  kubernetesIngress:
+    enabled: true
+    # Writes the NLB hostname into each Ingress status; external-dns reads it.
+    publishedService:
+      enabled: true
+
+service:
+  type: LoadBalancer
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: nlb
+
+metrics:
+  prometheus:
+    serviceMonitor:
+      enabled: true
+
+logs:
+  access:
+    enabled: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

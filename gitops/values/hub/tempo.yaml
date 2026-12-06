@@ -1,0 +1,50 @@
+# Single-process Tempo (3.x) on S3. Bucket and region come from the Application.
+
+replicas: 1
+
+tempo:
+  reportingEnabled: false
+  retention: 72h
+
+  # Derives RED metrics and the service graph from spans and writes them to
+  # Prometheus. Powers Grafana's service map for the sample app (phase 2).
+  metricsGenerator:
+    enabled: true
+    remoteWriteUrl: http://kube-prometheus-stack-prometheus.monitoring.svc:9090/api/v1/write
+
+  overrides:
+    defaults:
+      metrics_generator:
+        processors:
+          - service-graphs
+          - span-metrics
+
+  # OTLP only (Alloy forwards everything as OTLP).
+  receivers:
+    jaeger: null
+    otlp:
+      protocols:
+        grpc:
+          endpoint: "0.0.0.0:4317"
+        http:
+          endpoint: "0.0.0.0:4318"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+
+# Name fixed to match the Pod Identity association.
+serviceAccount:
+  create: true
+  name: tempo
+
+# Keeps the WAL and live-store data across restarts.
+persistence:
+  enabled: true
+  size: 10Gi
+
+serviceMonitor:
+  enabled: true

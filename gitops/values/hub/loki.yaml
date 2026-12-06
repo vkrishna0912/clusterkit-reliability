@@ -1,0 +1,63 @@
+# Single-process Loki on S3. Plenty for a demo hub (the chart suggests
+# Monolithic up to a few tens of GB/day). Bucket names come from the Application.
+
+deploymentMode: Monolithic
+
+loki:
+  auth_enabled: false # one tenant; clusters are told apart by the `cluster` label
+
+  commonConfig:
+    replication_factor: 1
+
+  schemaConfig:
+    configs:
+      - from: "2026-01-01"
+        store: tsdb
+        object_store: s3
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
+
+  storage:
+    type: s3 # credentials: Pod Identity (terraform/hub/iam.tf), no keys
+
+  limits_config:
+    retention_period: 168h # 7 days; S3 lifecycle is the backstop
+    ingestion_rate_mb: 8
+    ingestion_burst_size_mb: 16
+
+  compactor:
+    retention_enabled: true
+    delete_request_store: s3
+
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+
+# Name fixed to match the Pod Identity association.
+serviceAccount:
+  create: true
+  name: loki
+
+gateway:
+  enabled: true # loki-gateway.loki.svc: one endpoint for push and query
+
+# Memcached caches pay off at higher volume; off for a demo hub.
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+
+lokiCanary:
+  enabled: false
+test:
+  enabled: false

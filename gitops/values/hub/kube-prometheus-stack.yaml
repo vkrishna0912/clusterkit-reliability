@@ -1,0 +1,113 @@
+# Prometheus, Alertmanager, Grafana, node-exporter, kube-state-metrics.
+# Environment-specific bits (hostnames, cluster label) are in the Application.
+
+crds:
+  enabled: true
+
+# EKS runs the control plane; these components aren't reachable from nodes.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    retentionSize: 18GB
+
+    # Phase 4: workload clusters push metrics here (remote write).
+    # Phase 1: Tempo's metrics generator already uses it.
+    enableRemoteWriteReceiver: true
+
+    # Pick up ServiceMonitors/PrometheusRules from every namespace and chart,
+    # not only ones labelled for this release.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+
+    resources:
+      requests:
+        cpu: 200m
+        memory: 1Gi
+      limits:
+        memory: 2Gi
+
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 20Gi
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+  # Receivers (Slack/ntfy) and SLO routing arrive in phase 5.
+
+grafana:
+  admin:
+    existingSecret: grafana-admin # created by Terraform, never in Git
+    userKey: admin-user
+    passwordKey: admin-password
+
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt
+
+  # Dashboards are provisioned from Git (sidecar), so no PVC is needed.
+  persistence:
+    enabled: false
+
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: ALL
+    datasources:
+      enabled: true
+
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki-gateway.loki.svc.cluster.local
+      jsonData:
+        # Click a trace ID in a log line to open the trace in Tempo.
+        derivedFields:
+          - name: TraceID
+            datasourceUid: tempo
+            matcherRegex: '"?trace_?[iI][dD]"?[:=]"?(\w+)'
+            url: "$${__value.raw}"
+    - name: Tempo
+      uid: tempo
+      type: tempo
+      access: proxy
+      url: http://tempo.tempo.svc.cluster.local:3200
+      jsonData:
+        # And the reverse: jump from a span to its logs.
+        tracesToLogsV2:
+          datasourceUid: loki
+          filterByTraceID: true
+          spanStartTimeShift: "-5m"
+          spanEndTimeShift: "5m"
+        serviceMap:
+          datasourceUid: prometheus
+        nodeGraph:
+          enabled: true
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi

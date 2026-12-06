@@ -1,0 +1,24 @@
+provider:
+  name: aws
+
+# Creates Route 53 records for Ingress hosts (argocd., grafana., later telemetry.).
+sources:
+  - ingress
+  - service
+
+policy: sync # also deletes records it owns when the Ingress goes away
+registry: txt
+interval: 1m
+
+# Name fixed to match the Pod Identity association in terraform/hub/iam.tf.
+serviceAccount:
+  create: true
+  name: external-dns
+
+serviceMonitor:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi

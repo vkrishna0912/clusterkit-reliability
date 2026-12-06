@@ -1,0 +1,30 @@
+{{- $c := .Values.charts.loki }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  {{- include "hub.metadata" (dict "name" "loki" "wave" 0) | nindent 2 }}
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: loki
+  sources:
+    - repoURL: {{ $c.repo }}
+      chart: loki
+      targetRevision: {{ $c.version | quote }}
+      helm:
+        releaseName: loki
+        valueFiles:
+          - $values/gitops/values/hub/loki.yaml
+        valuesObject:
+          loki:
+            storage:
+              bucketNames:
+                chunks: {{ .Values.buckets.loki }}
+                ruler: {{ .Values.buckets.loki }}
+                admin: {{ .Values.buckets.loki }}
+              s3:
+                region: {{ .Values.cluster.region }}
+    {{- include "hub.valuesSource" . | nindent 4 }}
+  syncPolicy:
+    {{- include "hub.syncPolicy" . | nindent 4 }}

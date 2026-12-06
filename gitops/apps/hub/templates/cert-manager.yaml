@@ -1,0 +1,21 @@
+{{- $c := .Values.charts.certManager }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  {{- include "hub.metadata" (dict "name" "cert-manager" "wave" -2) | nindent 2 }}
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  sources:
+    - repoURL: {{ $c.repo }}
+      chart: cert-manager
+      targetRevision: {{ $c.version | quote }}
+      helm:
+        releaseName: cert-manager
+        valueFiles:
+          - $values/gitops/values/hub/cert-manager.yaml
+    {{- include "hub.valuesSource" . | nindent 4 }}
+  syncPolicy:
+    {{- include "hub.syncPolicy" . | nindent 4 }}
