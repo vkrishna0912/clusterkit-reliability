@@ -19,9 +19,18 @@ tempo:
           - service-graphs
           - span-metrics
 
-  # OTLP only (Alloy forwards everything as OTLP).
+  # # OTLP only (Alloy forwards everything as OTLP).
+  # receivers:
+  #   jaeger: null
+  #   otlp:
+  #     protocols:
+  #       grpc:
+  #         endpoint: "0.0.0.0:4317"
+  #       http:
+  #         endpoint: "0.0.0.0:4318"
+    # Alloy sends OTLP. The chart's defaults also open Jaeger ports, and its
+  # Service template requires them, so they stay (unused).
   receivers:
-    jaeger: null
     otlp:
       protocols:
         grpc:
