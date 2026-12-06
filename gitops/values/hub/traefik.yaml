@@ -32,6 +32,7 @@ metrics:
 logs:
   access:
     enabled: true
+    format: json # structured, so Loki can parse fields like status and duration
 
 resources:
   requests:
